@@ -68,7 +68,12 @@
     resetControls(); token = ""; lease = ""; epoch = 0; seq = 0; pendingPair = true;
     $("pair-note").textContent = "正在连接…";
     const url = "ws://" + location.hostname + ":" + document.documentElement.dataset.wsPort + "/control";
-    socket = new WebSocket(url, "las-v2");
+    try { socket = new WebSocket(url, "las-v2"); }
+    catch (_) {
+      pendingPair = false;
+      $("pair-note").textContent = "地址不可用，请用电脑端提供的局域网地址打开手柄页";
+      return;
+    }
     socket.onmessage = event => {
       let message; try { message = JSON.parse(event.data); } catch (_) { interrupt("通信格式错误", true); return; }
       if (message.type === "hello") {
@@ -78,7 +83,8 @@
       } else if (message.type === "paired") {
         token = message.token; epoch = message.control_epoch; seq = 0; edgeId = 0; edges = [];
         state = "ConnectedIdle"; interrupted = false; lastAck = performance.now(); lastStatus = lastAck;
-        $("pair-panel").classList.add("hidden"); $("pair-code").value = ""; pairCode = ""; showState("COMPUTER_APPROVAL_REQUIRED");
+        $("pair-panel").classList.add("hidden");
+        syncLayout(); $("pair-code").value = ""; pairCode = ""; showState("COMPUTER_APPROVAL_REQUIRED");
       } else if (message.type === "status") {
         const t = message.telemetry || {};
         const modeChanged = controlMode !== (t.mode || "assisted");
@@ -119,7 +125,8 @@
     socket.onerror = () => { $("pair-note").textContent = "连接失败：确认同一 Wi-Fi，并检查电脑上的地址和防火墙提示"; };
     socket.onclose = () => {
       resetControls(); token = ""; lease = ""; state = "Disconnected";
-      $("pair-panel").classList.remove("hidden"); $("pair-note").textContent = "连接已断开，请使用电脑上的新配对码"; showState("DISCONNECTED");
+      $("pair-panel").classList.remove("hidden");
+      syncLayout(); $("pair-note").textContent = "连接已断开，请使用电脑上的新配对码"; showState("DISCONNECTED");
     };
   }
   function renderStick(name) {
@@ -214,7 +221,15 @@
     applyPreferences(); resetControls();
   });
   $("disconnect").addEventListener("click", () => { authenticated("release"); interrupt("已断开", true); $("settings").close(); });
-  function orientationChanged() { $("portrait").classList.toggle("hidden", landscape.matches); if (token) interrupt("旋转屏幕后请重新恢复控制"); }
+  function syncLayout() {
+    $("portrait").classList.toggle("hidden", !token || landscape.matches);
+    $("controller").inert = !token || !landscape.matches;
+  }
+  $("exit-portrait").addEventListener("click", () => {
+    authenticated("release");
+    interrupt("已断开", true);
+  });
+  function orientationChanged() { syncLayout(); if (token) interrupt("旋转屏幕后请重新恢复控制"); }
   if (landscape.addEventListener) landscape.addEventListener("change", orientationChanged); else landscape.addListener(orientationChanged);
   document.addEventListener("visibilitychange", () => { if (document.hidden) interrupt("页面进入后台", true); });
   window.addEventListener("pagehide", () => interrupt("页面关闭", true));

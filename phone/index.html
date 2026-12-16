@@ -9,7 +9,7 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <main id="controller">
+  <main id="controller" inert>
     <header class="topbar">
       <strong>低空小队</strong>
       <span id="status" role="status">尚未连接</span>
@@ -56,7 +56,7 @@
   <section id="pair-panel" class="overlay">
     <form id="pair-form" class="panel">
       <h1>低空小队</h1>
-      <p>手机手柄</p>
+      <p>手机手柄 · 配对后请横屏握持</p>
       <label for="pair-code">电脑上的六位配对码</label>
       <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required aria-describedby="pair-note">
       <button id="connect" type="submit">连接</button>
@@ -64,7 +64,7 @@
     </form>
   </section>
   <section id="portrait" class="overlay hidden" role="alert">
-    <div class="panel"><h2>请横屏握持手机</h2><p>控制已暂停</p></div>
+    <div class="panel"><h2>请横屏握持手机</h2><p>控制已暂停</p><button id="exit-portrait" type="button">断开并返回配对</button></div>
   </section>
   <dialog id="settings">
     <form method="dialog" class="panel settings-panel">
