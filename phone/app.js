@@ -138,7 +138,7 @@
     const zone=magnitude<.015?'已回中':Math.round(magnitude*100)+'%';
     node.style.backgroundImage=`radial-gradient(circle,#122132 0 61%,transparent 62%),conic-gradient(#65fae2 ${magnitude*360}deg,#496174 0)`;
     node.style.boxShadow=magnitude<.015?'0 0 0 2px #6adcca':'none';
-    const text=${name==='left'?'左杆':'右杆'} · ${zone}`;
+    const text=`${name==='left'?'左杆':'右杆'} · ${zone}`;
     node.setAttribute('aria-valuetext',text);
     let readout=node.querySelector('output');
     if(!readout){
