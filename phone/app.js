@@ -134,6 +134,19 @@
     const travel = Math.max(30, node.clientWidth / 2 - 28);
     node.querySelector(".thumb").style.transform = `translate(${stick.x * travel}px,${-stick.y * travel}px)`;
     node.classList.toggle("engaged", stick.pointer !== null);
+    const magnitude=Math.min(1,Math.hypot(stick.x,stick.y));
+    const zone=magnitude<.015?'已回中':Math.round(magnitude*100)+'%';
+    node.style.backgroundImage=`radial-gradient(circle,#122132 0 61%,transparent 62%),conic-gradient(#65fae2 ${magnitude*360}deg,#496174 0)`;
+    node.style.boxShadow=magnitude<.015?'0 0 0 2px #6adcca':'none';
+    const text=${name==='left'?'左杆':'右杆'} · ${zone}`;
+    node.setAttribute('aria-valuetext',text);
+    let readout=node.querySelector('output');
+    if(!readout){
+      readout=document.createElement('output');
+      readout.style='position:absolute;top:8%;left:50%;transform:translateX(-50%);font:11px system-ui;color:white;white-space:nowrap;pointer-events:none';
+      node.append(readout);
+    }
+    readout.textContent=text;
     node.setAttribute("aria-valuenow", stick.y.toFixed(2));
   }
   function updateStick(name, event) {
